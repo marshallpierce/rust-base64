@@ -124,6 +124,7 @@ jobs:
             if [[ '<< parameters.toolchain_override >>' != '__msrv__' ]]
             then
               cargo test --no-default-features
+              cargo test --no-default-features --features simd-unsafe
               cargo test
             fi
       - run:
