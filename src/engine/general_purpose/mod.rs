@@ -156,7 +156,6 @@ fn encode_scalar_tail(
     mut output_index: usize,
 ) -> usize {
     const BLOCKS_PER_FAST_LOOP: usize = 4;
-    const LOW_SIX_BITS: u64 = 0x3F;
 
     // we read 8 bytes at a time (u64) but only actually consume 6 of those bytes. Thus, we need
     // 2 trailing bytes to be available to read..
@@ -179,47 +178,19 @@ fn encode_scalar_tail(
 
             let input_u64 = read_u64(&input_chunk[0..]);
 
-            output_chunk[0] = encode_table[((input_u64 >> 58) & LOW_SIX_BITS) as usize];
-            output_chunk[1] = encode_table[((input_u64 >> 52) & LOW_SIX_BITS) as usize];
-            output_chunk[2] = encode_table[((input_u64 >> 46) & LOW_SIX_BITS) as usize];
-            output_chunk[3] = encode_table[((input_u64 >> 40) & LOW_SIX_BITS) as usize];
-            output_chunk[4] = encode_table[((input_u64 >> 34) & LOW_SIX_BITS) as usize];
-            output_chunk[5] = encode_table[((input_u64 >> 28) & LOW_SIX_BITS) as usize];
-            output_chunk[6] = encode_table[((input_u64 >> 22) & LOW_SIX_BITS) as usize];
-            output_chunk[7] = encode_table[((input_u64 >> 16) & LOW_SIX_BITS) as usize];
+            output_chunk[0..8].copy_from_slice(&encode_8(encode_table, input_u64));
 
             let input_u64 = read_u64(&input_chunk[6..]);
 
-            output_chunk[8] = encode_table[((input_u64 >> 58) & LOW_SIX_BITS) as usize];
-            output_chunk[9] = encode_table[((input_u64 >> 52) & LOW_SIX_BITS) as usize];
-            output_chunk[10] = encode_table[((input_u64 >> 46) & LOW_SIX_BITS) as usize];
-            output_chunk[11] = encode_table[((input_u64 >> 40) & LOW_SIX_BITS) as usize];
-            output_chunk[12] = encode_table[((input_u64 >> 34) & LOW_SIX_BITS) as usize];
-            output_chunk[13] = encode_table[((input_u64 >> 28) & LOW_SIX_BITS) as usize];
-            output_chunk[14] = encode_table[((input_u64 >> 22) & LOW_SIX_BITS) as usize];
-            output_chunk[15] = encode_table[((input_u64 >> 16) & LOW_SIX_BITS) as usize];
+            output_chunk[8..16].copy_from_slice(&encode_8(encode_table, input_u64));
 
             let input_u64 = read_u64(&input_chunk[12..]);
 
-            output_chunk[16] = encode_table[((input_u64 >> 58) & LOW_SIX_BITS) as usize];
-            output_chunk[17] = encode_table[((input_u64 >> 52) & LOW_SIX_BITS) as usize];
-            output_chunk[18] = encode_table[((input_u64 >> 46) & LOW_SIX_BITS) as usize];
-            output_chunk[19] = encode_table[((input_u64 >> 40) & LOW_SIX_BITS) as usize];
-            output_chunk[20] = encode_table[((input_u64 >> 34) & LOW_SIX_BITS) as usize];
-            output_chunk[21] = encode_table[((input_u64 >> 28) & LOW_SIX_BITS) as usize];
-            output_chunk[22] = encode_table[((input_u64 >> 22) & LOW_SIX_BITS) as usize];
-            output_chunk[23] = encode_table[((input_u64 >> 16) & LOW_SIX_BITS) as usize];
+            output_chunk[16..24].copy_from_slice(&encode_8(encode_table, input_u64));
 
             let input_u64 = read_u64(&input_chunk[18..]);
 
-            output_chunk[24] = encode_table[((input_u64 >> 58) & LOW_SIX_BITS) as usize];
-            output_chunk[25] = encode_table[((input_u64 >> 52) & LOW_SIX_BITS) as usize];
-            output_chunk[26] = encode_table[((input_u64 >> 46) & LOW_SIX_BITS) as usize];
-            output_chunk[27] = encode_table[((input_u64 >> 40) & LOW_SIX_BITS) as usize];
-            output_chunk[28] = encode_table[((input_u64 >> 34) & LOW_SIX_BITS) as usize];
-            output_chunk[29] = encode_table[((input_u64 >> 28) & LOW_SIX_BITS) as usize];
-            output_chunk[30] = encode_table[((input_u64 >> 22) & LOW_SIX_BITS) as usize];
-            output_chunk[31] = encode_table[((input_u64 >> 16) & LOW_SIX_BITS) as usize];
+            output_chunk[24..32].copy_from_slice(&encode_8(encode_table, input_u64));
 
             output_index += BLOCKS_PER_FAST_LOOP * 8;
             input_index += BLOCKS_PER_FAST_LOOP * 6;
@@ -266,6 +237,22 @@ fn encode_scalar_tail(
     }
 
     output_index
+}
+
+/// Encode the top 48 bits of `input_u64` into 8 output bytes.
+#[inline(always)]
+fn encode_8(encode_table: &[u8; 64], input_u64: u64) -> [u8; 8] {
+    const LOW_SIX_BITS: u64 = 0x3F;
+    let sym = |shift: u32| u64::from(encode_table[((input_u64 >> shift) & LOW_SIX_BITS) as usize]);
+    (sym(58) << 56
+        | sym(52) << 48
+        | sym(46) << 40
+        | sym(40) << 32
+        | sym(34) << 24
+        | sym(28) << 16
+        | sym(22) << 8
+        | sym(16))
+    .to_be_bytes()
 }
 
 /// Returns a table mapping a 6-bit index to the ASCII byte encoding of the index
