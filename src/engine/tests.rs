@@ -4,6 +4,7 @@
 use crate::alphabet::Symbol;
 #[cfg(all(
     feature = "simd-unsafe",
+    feature = "std",
     any(
         target_arch = "x86_64",
         all(target_arch = "aarch64", target_feature = "neon")
@@ -12,6 +13,7 @@ use crate::alphabet::Symbol;
 use crate::engine::simd::Simd;
 #[cfg(all(
     feature = "simd-unsafe",
+    feature = "std",
     target_arch = "x86_64",
     target_feature = "avx2"
 ))]
@@ -52,6 +54,7 @@ use std::{collections, fmt, io::Read as _};
 #[cfg_attr(
     all(
         feature = "simd-unsafe",
+        feature = "std",
         any(
             target_arch = "x86_64",
             all(target_arch = "aarch64", target_feature = "neon")
@@ -62,6 +65,7 @@ use std::{collections, fmt, io::Read as _};
 #[cfg_attr(
     all(
         feature = "simd-unsafe",
+        feature = "std",
         target_arch = "x86_64",
         target_feature = "avx2"
     ),
@@ -90,6 +94,7 @@ fn engines_supporting_arbitrary_alphabets<E: EngineWrapper>(#[case] engine_wrapp
 #[cfg_attr(
     not(all(
         feature = "simd-unsafe",
+        feature = "std",
         any(
             target_arch = "x86_64",
             all(target_arch = "aarch64", target_feature = "neon")
@@ -100,6 +105,7 @@ fn engines_supporting_arbitrary_alphabets<E: EngineWrapper>(#[case] engine_wrapp
 #[cfg_attr(
     all(
         feature = "simd-unsafe",
+        feature = "std",
         any(
             target_arch = "x86_64",
             all(target_arch = "aarch64", target_feature = "neon")
@@ -110,6 +116,7 @@ fn engines_supporting_arbitrary_alphabets<E: EngineWrapper>(#[case] engine_wrapp
 #[cfg_attr(
     all(
         feature = "simd-unsafe",
+        feature = "std",
         target_arch = "x86_64",
         target_feature = "avx2"
     ),
@@ -141,6 +148,7 @@ enum CommonAlphabet {
 #[cfg_attr(
     all(
         feature = "simd-unsafe",
+        feature = "std",
         any(
             target_arch = "x86_64",
             all(target_arch = "aarch64", target_feature = "neon")
@@ -151,6 +159,7 @@ enum CommonAlphabet {
 #[cfg_attr(
     all(
         feature = "simd-unsafe",
+        feature = "std",
         target_arch = "x86_64",
         target_feature = "avx2"
     ),
@@ -1959,6 +1968,7 @@ impl EngineWrapper for DecoderReaderEngineWrapper {
 
 #[cfg(all(
     feature = "simd-unsafe",
+    feature = "std",
     any(
         target_arch = "x86_64",
         all(target_arch = "aarch64", target_feature = "neon")
@@ -1968,6 +1978,7 @@ struct SimdEngineWrapper;
 
 #[cfg(all(
     feature = "simd-unsafe",
+    feature = "std",
     any(
         target_arch = "x86_64",
         all(target_arch = "aarch64", target_feature = "neon")
@@ -2093,10 +2104,10 @@ impl EngineWrapper for NeonEngineWrapper {
     }
 }
 
-#[cfg(all(feature = "simd-unsafe", target_feature = "avx2"))]
+#[cfg(all(feature = "simd-unsafe", feature = "std", target_feature = "avx2"))]
 struct Avx2EngineWrapper;
 
-#[cfg(all(feature = "simd-unsafe", target_feature = "avx2"))]
+#[cfg(all(feature = "simd-unsafe", feature = "std", target_feature = "avx2"))]
 impl EngineWrapper for Avx2EngineWrapper {
     type Engine = Avx2;
 
