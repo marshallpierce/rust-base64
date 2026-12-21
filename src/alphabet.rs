@@ -1,10 +1,7 @@
 //! Provides [Alphabet] and constants for alphabets commonly used in the wild.
 
-#[cfg(base64_core_error)]
 use core::error;
 use core::{array, convert, fmt};
-#[cfg(all(not(base64_core_error), any(feature = "std", test)))]
-use std::error;
 
 /// Unsurprisingly, there are 64 symbols in a Base64 alphabet.
 const ALPHABET_LEN: usize = 64;
@@ -244,7 +241,6 @@ impl fmt::Display for ParseAlphabetError {
     }
 }
 
-#[cfg(any(base64_core_error, feature = "std", test))]
 impl error::Error for ParseAlphabetError {}
 
 /// The standard alphabet (with `+` and `/`) specified in [RFC 4648][].

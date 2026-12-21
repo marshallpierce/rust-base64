@@ -1,6 +1,7 @@
 # Unreleased
 
-- Implement `core::error::Error` for `DecodeError`, `DecodeSliceError`, `EncodeSliceError` and `ParseAlphabetError` without the `std` feature, on toolchains where it exists (Rust 1.81+, detected by a build script). MSRV is unchanged.
+- Implement `core::error::Error` for `DecodeError`, `DecodeSliceError`, `EncodeSliceError` and `ParseAlphabetError`, so they are errors without the `std` feature too.
+- MSRV is now 1.81.0, which stabilized `core::error::Error`.
 
 # 0.23.1
 

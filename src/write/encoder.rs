@@ -377,11 +377,9 @@ impl<'e, E: Engine, W: io::Write> io::Write for EncoderWriter<'e, E, W> {
             // no matter whether we wrote the full encoded buffer or not, we consumed the same
             // input
             .map(|()| extra_input_read_len + input_chunks_to_encode_len)
-            .map_err(|e| {
+            .inspect_err(|_| {
                 // in case we filled and encoded `extra`, reset extra_len
                 self.extra_input_occupied_len = orig_extra_len;
-
-                e
             })
     }
 

@@ -1,6 +1,4 @@
-//! The error types implement `core::error::Error` even without the `std` feature, on toolchains
-//! that have it (stable since 1.81). `build.rs` sets `base64_core_error` for those toolchains.
-#![cfg(base64_core_error)]
+//! The error types implement `core::error::Error` even without the `std` feature.
 
 use base64::{alphabet::ParseAlphabetError, DecodeError, DecodeSliceError, EncodeSliceError};
 
