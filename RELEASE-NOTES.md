@@ -1,3 +1,8 @@
+# Unreleased
+
+- Implement `core::error::Error` for `DecodeError`, `DecodeSliceError`, `EncodeSliceError` and `ParseAlphabetError`, so they are errors without the `std` feature too.
+- MSRV is now 1.81.0, which stabilized `core::error::Error`.
+
 # 0.23.1
 
 - Make the tests build again on non-SIMD architectures

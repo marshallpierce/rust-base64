@@ -1473,7 +1473,7 @@ fn estimate_via_u128_inflation<E: EngineWrapper>(engine_wrapper: E) {
             // requiring that we think more carefully about what the allowable criteria are, this
             // will do.
             assert_eq!(
-                ((len_128 + 3) / 4 * 3) as usize,
+                (len_128.div_ceil(4) * 3) as usize,
                 estimate,
                 "enc len {}",
                 encoded_len

@@ -11,7 +11,7 @@ categories = ["encoding"]
 license = "MIT OR Apache-2.0"
 edition = "2021"
 # dev-dependencies require newer toolchains, but the main code doesn't
-rust-version = "1.71.0"
+rust-version = "1.81.0"
 
 [[bench]]
 name = "benchmarks"

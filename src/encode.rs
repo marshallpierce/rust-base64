@@ -4,9 +4,8 @@ use crate::engine::general_purpose::STANDARD;
 use crate::engine::{Config, Engine};
 #[cfg(any(feature = "alloc", test))]
 use alloc::string::String;
+use core::error;
 use core::fmt;
-#[cfg(any(feature = "std", test))]
-use std::error;
 
 /// Encode arbitrary octets as base64 using the [`STANDARD` engine](STANDARD).
 ///
@@ -160,7 +159,6 @@ impl fmt::Display for EncodeSliceError {
     }
 }
 
-#[cfg(any(feature = "std", test))]
 impl error::Error for EncodeSliceError {}
 
 #[cfg(test)]
