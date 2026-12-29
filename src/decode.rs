@@ -263,6 +263,25 @@ mod tests {
     }
 
     #[test]
+    fn decode_vec_error_leaves_vec_unchanged() {
+        for num_quads in 1..50 {
+            let input = "AAAA".repeat(num_quads);
+
+            for bad_index in 0..input.len() {
+                let mut bad_input = input.clone().into_bytes();
+                bad_input[bad_index] = b'*';
+
+                let mut buffer = b"prefix".to_vec();
+                assert_eq!(
+                    Err(DecodeError::InvalidByte(bad_index, b'*')),
+                    STANDARD.decode_vec(&bad_input, &mut buffer)
+                );
+                assert_eq!(b"prefix".as_slice(), buffer.as_slice());
+            }
+        }
+    }
+
+    #[test]
     fn decode_slice_doesnt_clobber_existing_prefix_or_suffix() {
         do_decode_slice_doesnt_clobber_existing_prefix_or_suffix(|e, input, output| {
             e.decode_slice(input, output).unwrap()
