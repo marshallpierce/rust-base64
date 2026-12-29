@@ -305,6 +305,8 @@ pub trait Engine: Send + Sync {
     /// Writes into the supplied `Vec`, which may allocate if its internal buffer isn't big enough.
     /// Returns a `Result` containing an empty tuple, aka `()`.
     ///
+    /// If decoding fails, the contents of `buffer` are left as they were before the call.
+    ///
     /// # Example
     ///
     /// ```rust
@@ -355,10 +357,15 @@ pub trait Engine: Send + Sync {
 
             let bytes_written = engine
                 .internal_decode(input_bytes, buffer_slice, estimate)
-                .map_err(|e| match e {
-                    DecodeSliceError::DecodeError(e) => e,
-                    DecodeSliceError::OutputSliceTooSmall => {
-                        unreachable!("Vec is sized conservatively")
+                .map_err(|e| {
+                    // drop any partial output, and the zeros added above
+                    buffer.truncate(starting_output_len);
+
+                    match e {
+                        DecodeSliceError::DecodeError(e) => e,
+                        DecodeSliceError::OutputSliceTooSmall => {
+                            unreachable!("Vec is sized conservatively")
+                        }
                     }
                 })?
                 .decoded_len;

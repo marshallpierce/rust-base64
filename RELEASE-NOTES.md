@@ -2,6 +2,7 @@
 
 - Implement `core::error::Error` for `DecodeError`, `DecodeSliceError`, `EncodeSliceError` and `ParseAlphabetError`, so they are errors without the `std` feature too.
 - MSRV is now 1.81.0, which stabilized `core::error::Error`.
+- `Engine::decode_vec` no longer leaves partially decoded data and zeros in the supplied `Vec` when decoding fails.
 
 # 0.23.1
 
