@@ -555,3 +555,76 @@ impl<'a, W: Write, R: Rng> Write for PartialInterruptingWriter<'a, W, R> {
         self.w.flush()
     }
 }
+
+#[test]
+fn finish_retry_after_error_does_not_duplicate_leftover_input() {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
+    #[derive(Debug)]
+    struct FailOnceWriter {
+        inner: Rc<RefCell<Vec<u8>>>,
+        partial_before_fail: Option<usize>,
+        should_fail: bool,
+    }
+
+    impl Write for FailOnceWriter {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            if let Some(n) = self.partial_before_fail.take() {
+                let take = cmp::min(n, buf.len());
+                self.inner.borrow_mut().extend_from_slice(&buf[..take]);
+                return Ok(take);
+            }
+            if self.should_fail {
+                self.should_fail = false;
+                return Err(io::Error::new(io::ErrorKind::WouldBlock, "try again"));
+            }
+            self.inner.borrow_mut().extend_from_slice(buf);
+            Ok(buf.len())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    // Case 1: first finish() errors before writing any bytes of the final encoded leftover.
+    let output = Rc::new(RefCell::new(Vec::new()));
+    let writer = FailOnceWriter {
+        inner: Rc::clone(&output),
+        partial_before_fail: None,
+        should_fail: true,
+    };
+    let mut enc = EncoderWriter::new(writer, &URL_SAFE_ENGINE);
+    assert_eq!(enc.write(b"a").unwrap(), 1);
+    assert_eq!(enc.finish().unwrap_err().kind(), io::ErrorKind::WouldBlock);
+    let _writer = enc.finish().unwrap();
+    assert_eq!(output.borrow().as_slice(), b"YQ==");
+
+    // Case 2: first finish() writes part of the final encoded leftover, then errors on the rest.
+    let output = Rc::new(RefCell::new(Vec::new()));
+    let writer = FailOnceWriter {
+        inner: Rc::clone(&output),
+        partial_before_fail: Some(2),
+        should_fail: true,
+    };
+    let mut enc = EncoderWriter::new(writer, &URL_SAFE_ENGINE);
+    assert_eq!(enc.write(b"ab").unwrap(), 2);
+    assert_eq!(enc.finish().unwrap_err().kind(), io::ErrorKind::WouldBlock);
+    let _writer = enc.finish().unwrap();
+    assert_eq!(output.borrow().as_slice(), b"YWI=");
+
+    // Case 3: dropping EncoderWriter after a failed finish() also writes the leftover only once.
+    let output = Rc::new(RefCell::new(Vec::new()));
+    {
+        let writer = FailOnceWriter {
+            inner: Rc::clone(&output),
+            partial_before_fail: Some(1),
+            should_fail: true,
+        };
+        let mut enc = EncoderWriter::new(writer, &URL_SAFE_ENGINE);
+        assert_eq!(enc.write(b"a").unwrap(), 1);
+        assert_eq!(enc.finish().unwrap_err().kind(), io::ErrorKind::WouldBlock);
+    }
+    assert_eq!(output.borrow().as_slice(), b"YQ==");
+}
