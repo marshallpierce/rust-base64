@@ -158,11 +158,11 @@ impl<'e, E: Engine, W: io::Write> EncoderWriter<'e, E, W> {
                 .expect("buffer is large enough");
 
             self.output_occupied_len = encoded_len;
+            // All extra input has been encoded into `self.output`; clear it before writing so a
+            // retry of `finish()` (or `Drop`) after a transient I/O error does not re-encode it.
+            self.extra_input_occupied_len = 0;
 
             self.write_all_encoded_output()?;
-
-            // write succeeded, do not write the encoding of extra again if finish() is retried
-            self.extra_input_occupied_len = 0;
         }
 
         Ok(())
